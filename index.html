@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Барный вечер — коктейли и покупки</title>
+<style>
+  :root{
+    --bg:#15110e; --panel:#1f1914; --panel2:#2a221b; --line:#3a2f25;
+    --text:#f3ebe0; --muted:#b5a693; --accent:#f0a43a; --accent2:#e2683c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+  h1{font-size:2rem;margin:0 0 4px}
+  h2{font-size:1.5rem;margin:0}
+  h3{font-size:1.05rem;margin:0 0 10px;color:var(--accent)}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:24px}
+
+  /* счётчик */
+  .counter{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+  .counter label{font-weight:600;font-size:1.1rem}
+  .stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .stepper button{background:var(--panel2);color:var(--text);border:0;width:48px;height:48px;font-size:1.5rem;cursor:pointer}
+  .stepper button:hover{background:#3a2f25}
+  .stepper input{width:80px;height:48px;border:0;background:#120e0b;color:var(--text);
+                 text-align:center;font-size:1.4rem;font-weight:700;-moz-appearance:textfield}
+  .stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .total-note{color:var(--muted)}
+  .total-note b{color:var(--accent)}
+
+  /* таблицы */
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+  td.num{font-weight:700;color:var(--accent);white-space:nowrap}
+  td.buy{white-space:nowrap}
+  td.for{color:var(--muted);font-size:.9rem}
+  tr.group td{color:var(--text);font-weight:700;background:var(--panel2);border-bottom:0}
+  .hint{color:var(--muted);font-size:.9rem;margin:12px 0 0}
+
+  /* навигация */
+  .nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+  .nav a{color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--panel)}
+  .nav a:hover{border-color:var(--accent)}
+
+  /* коктейль */
+  .cocktail-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:14px}
+  .tags{display:flex;gap:8px;flex-wrap:wrap}
+  .tag{font-size:.85rem;border-radius:999px;padding:2px 10px;background:var(--panel2);color:var(--muted)}
+  .ingr{margin-bottom:18px}
+  .ingr td:first-child{width:50%}
+  .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .step svg{display:block;width:100%;height:auto}
+  .step .body{padding:10px 12px 14px}
+  .step .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+           background:var(--accent);color:#1a1208;font-weight:800;font-size:.8rem;margin-right:6px}
+  .step .t{font-weight:700}
+  .step p{margin:6px 0 0;color:var(--muted);font-size:.92rem}
+  .note{margin-top:14px;padding:10px 14px;border-left:3px solid var(--accent2);background:#2a1d16;border-radius:8px;color:var(--muted);font-size:.92rem}
+  .note b{color:var(--text)}
+
+  .eq{display:flex;align-items:center;gap:12px}
+  .eq .ph,.eq img{flex:0 0 80px;width:80px;height:80px;border-radius:10px}
+  .eq img{object-fit:contain;background:#fff;cursor:zoom-in;transition:transform .2s;position:relative}
+  .eq img:hover{transform:scale(2.6);z-index:5;box-shadow:0 10px 30px #000a}
+  .eq .ph{background:var(--panel2);display:grid;place-items:center;color:#5c4d3e;font-size:1.6rem}
+  .credits{color:var(--muted);font-size:.8rem}
+  .credits a{color:var(--muted)}
+  @media print{
+    body{background:#fff;color:#000}
+    .panel,.step{break-inside:avoid}
+    .nav,.stepper button{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- общие градиенты/маркеры для всех картинок -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="80%">
+      <stop offset="0" stop-color="#3a2d22"/><stop offset="1" stop-color="#1b1511"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" x2="1">
+      <stop offset="0" stop-color="#7f8c97"/><stop offset=".45" stop-color="#eef3f6"/>
+      <stop offset=".6" stop-color="#c3ccd3"/><stop offset="1" stop-color="#6f7c87"/>
+    </linearGradient>
+    <linearGradient id="glassFill" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="sunset" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#b3122e"/><stop offset=".45" stop-color="#d9452f"/>
+      <stop offset=".75" stop-color="#f39a4a"/><stop offset="1" stop-color="#f7b267"/>
+    </linearGradient>
+    <pattern id="mesh" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path d="M0,0 L3,3 M3,0 L0,3" stroke="#d7dde2" stroke-width=".6"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#f0a43a"/>
+    </marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <h1>🍸 Барный вечер</h1>
+  <p class="sub">Рецепты из методички барной школы. Все объёмы указаны на одну порцию.</p>
+
+  <section class="panel">
+    <div class="counter">
+      <label for="n">Порций каждого коктейля:</label>
+      <div class="stepper">
+        <button type="button" id="minus" aria-label="Меньше">−</button>
+        <input id="n" type="number" min="1" max="200" value="4" inputmode="numeric">
+        <button type="button" id="plus" aria-label="Больше">+</button>
+      </div>
+      <span class="total-note">Всего коктейлей: <b id="totalDrinks">12</b></span>
+    </div>
+  </section>
+
+  <section class="panel" id="shopping">
+    <h3>🛒 Что нужно на всех</h3>
+    <table>
+      <thead><tr><th>Ингредиент</th><th>Нужно</th><th>Купить</th><th>Для чего</th></tr></thead>
+      <tbody id="totals"></tbody>
+    </table>
+    <p class="hint">«Купить» округлено до целых бутылок и упаковок. Лёд считается примерно по 300 г на коктейль: он нужен и в шейкер, и в бокал, поэтому возьми с запасом.</p>
+  </section>
+
+  <section class="panel" id="equipment">
+    <h3>🧰 Инструменты и посуда</h3>
+    <table>
+      <thead><tr><th>Что</th><th>Сколько</th><th>Зачем</th><th>В каких коктейлях</th></tr></thead>
+      <tbody id="equip"></tbody>
+    </table>
+    <p class="hint">Количество бокалов посчитано так, чтобы каждый коктейль подать в чистый бокал и не мыть посуду по ходу вечера. Если готов мыть, хватит по 2–3 бокала каждого типа.</p>
+  </section>
+
+  <nav class="nav" id="nav"></nav>
+  <div id="cocktails"></div>
+
+  <section class="panel credits">
+    <b>Фото инструментов и посуды:</b> Wikimedia Commons.
+    <ul id="credits"></ul>
+  </section>
+</div>
+
+<script>
+/* ============================================================
+   Рисовалка картинок (SVG)
+   ============================================================ */
+const COL = {
+  whisky:'#c98a2b', vodka:'#dcecf4', triple:'#f0a43a', coffee:'#3a2014', peach:'#f7b267',
+  cran:'#b5172f', cream:'#f6efdf', lemon:'#efe08a', syrup:'#efe6c8', sour:'#e3bf6a', russian:'#6b3f25',
+  passion:'#f2b705', lime:'#b5d334', vanilla:'#f3e2b3', pstar:'#f0b84a', prosecco:'#efe3a0',
+  rum:'#eef3f5', daiq:'#eef0c6', mint:'#3f9a4a', soda:'#dff3fb', mojito:'#d9edc4'
+};
+let uid = 0;
+
+const scene = inner =>
+  `<svg viewBox="0 0 200 160" aria-hidden="true">
+     <rect width="200" height="160" fill="url(#bg)"/>
+     <line x1="6" y1="151" x2="194" y2="151" stroke="#ffffff1f"/>
+     ${inner}
+   </svg>`;
+
+function badge(text, right=false){
+  const w = 16 + text.length*7.2, x = right ? 192-w : 8;
+  return `<rect x="${x}" y="8" width="${w}" height="20" rx="10" fill="${right?'#2f5d7c':'#f0a43a'}"/>
+          <text x="${x+w/2}" y="22" text-anchor="middle" font-size="11" font-weight="700"
+                fill="${right?'#e8f4ff':'#1a1208'}" font-family="system-ui,sans-serif">${text}</text>`;
+}
+
+/* ---- бокалы ---- */
+const GLASS = {
+  rocks:   {yT:82, yB:148, wT:33, wB:28, ice:17, step:14},
+  highball:{yT:58, yB:148, wT:22, wB:20, ice:15, step:12},
+  martini: {yT:70, yB:116, wT:42, wB:2,  ice:12, step:10, stem:true},
+  shot:    {yT:112,yB:148, wT:12, wB:10, ice:8,  step:6},
+};
+function glassTop(kind){ return GLASS[kind].yT; }
+
+function iceCubes(g, cx, upTo, floorY){
+  let r='', row=0;
+  const limit = floorY - (floorY-g.yT)*upTo;
+  for(let y=floorY-g.ice; y>limit-g.ice*0.4; y-=g.step, row++){
+    const f = (g.yB-(y+g.ice/2))/(g.yB-g.yT);
+    const w = g.wB + f*(g.wT-g.wB) - 3;
+    const n = Math.max(1, Math.floor(2*w/(g.ice+2)));
+    const total = n*g.ice + (n-1)*2;
+    const x0 = cx - total/2 + (row%2 ? 2 : -2);
+    for(let i=0;i<n;i++){
+      const x = x0 + i*(g.ice+2), rot = ((i*37+row*53)%24)-12;
+      r += `<rect x="${x}" y="${y}" width="${g.ice}" height="${g.ice}" rx="3" fill="#fff" fill-opacity=".3"
+              stroke="#fff" stroke-opacity=".75" transform="rotate(${rot} ${x+g.ice/2} ${y+g.ice/2})"/>`;
+    }
+  }
+  return r;
+}
+
+/* o: {layers:[{from,to,color}], ice:0..1, foam:[from,to], garnish:'cherryOrange'|'orangeWheel', beans, straw, cold, spoon, stir} */
+function glass(kind, cx, o={}){
+  const g = GLASS[kind], id = 'clip'+(++uid);
+  const floor = g.stem ? g.yB : g.yB - 6;
+  const Y = f => floor - f*(floor-g.yT);
+  const inner = `${cx-g.wT+2},${g.yT} ${cx+g.wT-2},${g.yT} ${cx+g.wB-2},${floor} ${cx-g.wB+2},${floor}`;
+  let s = `<clipPath id="${id}"><polygon points="${inner}"/></clipPath>
+           <ellipse cx="${cx}" cy="${g.stem?150:g.yB+2}" rx="${g.stem?24:g.wB+8}" ry="3" fill="#000" opacity=".35"/>`;
+  let c = '';
+  (o.layers||[]).forEach(l => c += `<rect x="${cx-40}" y="${Y(l.to)}" width="80" height="${Y(l.from)-Y(l.to)}" fill="${l.color}" ${l.op?`opacity="${l.op}"`:''}/>`);
+  if(o.mint) c += mintBottom(cx, floor, o.mint==='muddled');
+  if(o.sugar) for(let i=0;i<22;i++) c += `<rect x="${cx-14+(i*13)%28}" y="${floor-3-(i*7)%6}" width="2.2" height="2.2" fill="#fff" opacity=".9"/>`;
+  if(o.ice) c += iceCubes(g, cx, o.ice, floor);
+  if(o.foam) c += `<rect x="${cx-40}" y="${Y(o.foam[1])}" width="80" height="${Y(o.foam[0])-Y(o.foam[1])}" fill="#fffaf0"/>
+                   <rect x="${cx-40}" y="${Y(o.foam[1])}" width="80" height="2" fill="#fff"/>`;
+  s += `<g clip-path="url(#${id})">${c}</g>`;
+  // стекло
+  s += `<path d="M${cx-g.wT},${g.yT} L${cx-g.wB},${g.yB} L${cx+g.wB},${g.yB} L${cx+g.wT},${g.yT}"
+          fill="url(#glassFill)" stroke="#d6e6ef" stroke-width="2" stroke-linejoin="round"/>
+        ${g.stem
+          ? `<line x1="${cx}" y1="${g.yB}" x2="${cx}" y2="147" stroke="#d6e6ef" stroke-width="2.5"/>
+             <ellipse cx="${cx}" cy="148" rx="20" ry="3" fill="url(#glassFill)" stroke="#d6e6ef" stroke-width="2"/>
+             <line x1="${cx-g.wT+10}" y1="${g.yT+5}" x2="${cx-g.wT+24}" y2="${g.yT+19}" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`
+          : `<rect x="${cx-g.wB+1}" y="${floor}" width="${2*g.wB-2}" height="6" fill="#fff" opacity=".18"/>
+             <line x1="${cx-g.wT+6}" y1="${g.yT+8}" x2="${cx-g.wB+6}" y2="${g.yB-14}" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`}`;
+
+  const topLiquid = o.foam ? Y(o.foam[1]) : (o.layers&&o.layers.length ? Y(Math.max(...o.layers.map(l=>l.to))) : floor);
+
+  if(o.stir || o.spoon){
+    const x1=cx+3, y1=floor-8, x2=cx+34, y2=g.yT-34;
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c0c8cf" stroke-width="3" stroke-linecap="round"/>
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#6f7c87" stroke-width="3" stroke-dasharray="2 3"/>
+          <circle cx="${x2}" cy="${y2}" r="4" fill="#c0c8cf"/>`;
+  }
+  if(o.stir){
+    s += `<path d="M${cx-g.wT-6},${g.yT-12} A${g.wT+10},9 0 1 0 ${cx+g.wT+4},${g.yT-16}"
+            fill="none" stroke="#f0a43a" stroke-width="2.5" marker-end="url(#arrow)"/>`;
+  }
+  if(o.straw){
+    s += `<line x1="${cx+4}" y1="${floor-10}" x2="${cx+16}" y2="${g.yT-30}" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
+          <line x1="${cx+4}" y1="${floor-10}" x2="${cx+16}" y2="${g.yT-30}" stroke="#fff" stroke-width="5" stroke-dasharray="4 6" opacity=".8"/>`;
+  }
+  if(o.garnish==='passion'){
+    const x=cx+4, y=topLiquid;
+    s += `<ellipse cx="${x}" cy="${y}" rx="14" ry="6" fill="#4a1f3d" stroke="#2c0f24"/>
+          <ellipse cx="${x}" cy="${y-.5}" rx="11" ry="4.2" fill="#f2b705"/>
+          ${[[-6,0],[-2,-2],[3,1],[6,-1],[0,2],[-4,2],[4,-2]].map(([dx,dy])=>`<circle cx="${x+dx}" cy="${y+dy}" r="1" fill="#1a1a1a"/>`).join('')}`;
+  }
+  if(o.bubbles){
+    [[-4,-8],[3,-14],[-1,-20],[5,-25]].forEach(([dx,dy])=>
+      s += `<circle cx="${cx+dx}" cy="${g.yB+dy}" r="1.3" fill="#fff" opacity=".8"/>`);
+  }
+  if(o.garnish==='limeWheel' || o.garnish==='mintLime'){
+    s += orangeWheel(cx-g.wT+2, g.yT+2, 14, LIME);
+  }
+  if(o.garnish==='mintLime'){
+    s += mintSprig(cx+2, g.yT+6);
+  }
+  if(o.garnish==='orangeWheel'){
+    const x=cx-g.wT+2, y=g.yT+2;
+    s += orangeWheel(x,y,14);
+  }
+  if(o.garnish==='cherryOrange'){
+    const ax=cx-g.wT-10, ay=g.yT-18, bx=cx+g.wT+2, by=g.yT+10;
+    s += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#d9c39a" stroke-width="2.2" stroke-linecap="round"/>
+          <g transform="translate(${cx+4},${g.yT-4}) rotate(18)">
+            <path d="M-13,0 A13,13 0 0 1 13,0 Z" fill="#f7a21b" stroke="#e07b00" stroke-width="1.5"/>
+            <path d="M-10,0 A10,10 0 0 1 10,0 Z" fill="#ffc451"/>
+            <path d="M0,0 L-7,-7 M0,0 L0,-10 M0,0 L7,-7" stroke="#f7a21b" stroke-width="1"/>
+          </g>
+          <circle cx="${cx-14}" cy="${g.yT-11}" r="6.5" fill="#c1121f"/>
+          <circle cx="${cx-16}" cy="${g.yT-13}" r="2" fill="#fff" opacity=".6"/>
+          <path d="M${cx-14},${g.yT-17} q4,-10 12,-12" stroke="#5b7f2a" stroke-width="1.5" fill="none"/>`;
+  }
+  if(o.beans){
+    [[-10,0,20],[2,-1,-30],[12,1,60]].forEach(([dx,dy,r])=>{
+      s += `<g transform="translate(${cx+dx},${topLiquid-2+dy}) rotate(${r})">
+              <ellipse rx="4.5" ry="3" fill="#4a2a17" stroke="#2a160b"/>
+              <line x1="-3.5" y1="0" x2="3.5" y2="0" stroke="#2a160b"/></g>`;
+    });
+  }
+  if(o.cold){
+    s += `<text x="${cx+g.wT+10}" y="${g.yT+16}" font-size="16" fill="#9ad1ff">❄</text>
+          <text x="${cx-g.wT-24}" y="${g.yT+34}" font-size="12" fill="#9ad1ff">❄</text>`;
+  }
+  return s;
+}
+
+const ORANGE = {peel:'#f7a21b', edge:'#e07b00', flesh:'#ffc451'};
+const LEMON  = {peel:'#f2d530', edge:'#c9a800', flesh:'#fbef9a'};
+const LIME   = {peel:'#5a9e2f', edge:'#3d7420', flesh:'#c7e27a'};
+function orangeWheel(x,y,r,c=ORANGE){
+  let seg=''; for(let i=0;i<8;i++){const a=i*Math.PI/4;
+    seg+=`<line x1="${x}" y1="${y}" x2="${x+Math.cos(a)*(r-3)}" y2="${y+Math.sin(a)*(r-3)}" stroke="${c.peel}" stroke-width="1.2"/>`;}
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c.peel}" stroke="${c.edge}" stroke-width="1.5"/>
+          <circle cx="${x}" cy="${y}" r="${r-3}" fill="${c.flesh}"/>${seg}
+          <circle cx="${x}" cy="${y}" r="1.5" fill="#fff3d6"/>`;
+}
+
+/* ---- мята ---- */
+function leaf(x,y,rot,sc=1){
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})">
+            <path d="M-8,0 Q0,-6 8,0 Q0,6 -8,0 Z" fill="${COL.mint}" stroke="#2a6b33" stroke-width=".8"/>
+            <line x1="-7" y1="0" x2="7" y2="0" stroke="#2a6b33" stroke-width=".6"/></g>`;
+}
+function mintBottom(cx, floor, muddled){
+  const pts = [[-12,-5,20],[0,-7,-25],[11,-4,40],[-6,-12,-60],[7,-13,10],[-14,-14,70],[13,-15,-30]];
+  return pts.map(([dx,dy,r])=>leaf(cx+dx, floor+dy, r, muddled?.75:1)).join('')
+       + (muddled ? `<rect x="${cx-40}" y="${floor-16}" width="80" height="16" fill="#9cc96b" opacity=".35"/>` : '');
+}
+function mintSprig(x,y){
+  return `<line x1="${x}" y1="${y+10}" x2="${x+2}" y2="${y-22}" stroke="#2a6b33" stroke-width="1.6"/>`
+       + [[-7,-18,-30],[9,-16,30],[-8,-6,-20],[10,-4,25],[1,-26,-80]].map(([dx,dy,r])=>leaf(x+dx,y+dy,r,1.05)).join('');
+}
+
+/* ---- шейкер ---- */
+function tinLocal(h, o={}){
+  let s = `<path d="M-24,0 L-18,${h} L18,${h} L24,0 Z" fill="url(#metal)" stroke="#6f7c87" stroke-width="1.5"/>
+           <line x1="${-24+6*.3}" y1="${h*.3}" x2="${24-6*.3}" y2="${h*.3}" stroke="#ffffff66"/>`;
+  if(o.frost){
+    for(let i=0;i<26;i++){
+      const yy = 8 + (i*37)%(h-12), xx = ((i*53)%34)-17;
+      s += `<circle cx="${xx}" cy="${yy}" r="${1+(i%3)*.5}" fill="#fff" opacity=".85"/>`;
+    }
+  }
+  if(!o.closed){
+    s += `<ellipse cx="0" cy="0" rx="24" ry="5" fill="${o.content||'#22282d'}" stroke="#d3dbe1" stroke-width="2"/>`;
+    if(o.ice){
+      [[-14,-9,10],[-2,-12,-14],[10,-8,22]].forEach(([x,y,r])=>
+        s += `<rect x="${x}" y="${y}" width="12" height="12" rx="2.5" fill="#fff" fill-opacity=".55" stroke="#fff" transform="rotate(${r} ${x+6} ${y+6})"/>`);
+    }
+  }
+  return s;
+}
+function tinUp(cx, top, o={}){
+  return `<ellipse cx="${cx}" cy="150" rx="26" ry="3" fill="#000" opacity=".35"/>
+          <g transform="translate(${cx},${top})">${tinLocal(148-top, o)}</g>`;
+}
+function shakerClosed(cx, cy, angle, o={}){
+  let s = `<g transform="translate(${cx},${cy}) rotate(${angle})">
+      <path d="M-15,-62 L-19,0 L19,0 L15,-62 Z" fill="url(#glassFill)" stroke="#d6e6ef" stroke-width="2"/>
+      <rect x="-15" y="-64" width="30" height="5" rx="1" fill="#d6e6ef" opacity=".5"/>
+      <g transform="translate(0,-10)">${tinLocal(72,{closed:true, frost:o.frost})}</g>
+    </g>`;
+  // линии движения
+  s += `<g stroke="#f0a43a" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".9">
+          <path d="M${cx-46},${cy-30} q-10,22 0,44"/><path d="M${cx-56},${cy-22} q-8,16 0,30"/>
+          <path d="M${cx+46},${cy-30} q10,22 0,44"/><path d="M${cx+56},${cy-22} q8,16 0,30"/>
+        </g>`;
+  if(o.noIce){
+    s += `<g transform="translate(176,112)">
+            <rect x="-10" y="-10" width="20" height="20" rx="4" fill="#fff" fill-opacity=".3" stroke="#fff"/>
+            <line x1="-15" y1="15" x2="15" y2="-15" stroke="#ff5a5a" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <text x="176" y="138" text-anchor="middle" font-size="9" fill="#ffb3b3" font-family="system-ui,sans-serif">без льда</text>`;
+  }
+  return s;
+}
+
+/* ---- джиггер, бутылка ---- */
+function jiggerLocal(fill){
+  return `<path d="M-13,0 L-3,22 L3,22 L13,0 Z" fill="url(#metal)" stroke="#6f7c87"/>
+          ${fill?`<path d="M-10,3 L-3,19 L3,19 L10,3 Z" fill="${fill}" opacity=".95"/>`:''}
+          <path d="M-3,22 L-11,40 L11,40 L3,22 Z" fill="url(#metal)" stroke="#6f7c87"/>`;
+}
+function bottleUp(cx, color, label, kind='bottle'){
+  const lines = label.split(' ');
+  const txt = lines.map((l,i)=>`<tspan x="0" dy="${i? 8 : 0}">${l}</tspan>`).join('');
+  const ty = lines.length>1 ? -38 : -33;
+  let body;
+  if(kind==='carton'){
+    body = `<rect x="-18" y="-92" width="36" height="92" rx="2" fill="${color}" stroke="#00000055"/>
+            <path d="M-18,-92 L0,-108 L18,-92 Z" fill="${color}" stroke="#00000055"/>
+            <rect x="4" y="-104" width="8" height="6" rx="1" fill="#fff"/>`;
+  } else {
+    const op = kind==='clear' ? 'fill-opacity=".45"' : '';
+    body = `<path d="M-5,-110 L5,-110 L5,-86 C5,-76 18,-73 18,-60 L18,-4 Q18,0 14,0 L-14,0 Q-18,0 -18,-4 L-18,-60 C-18,-73 -5,-76 -5,-86 Z"
+                  fill="${color}" ${op} stroke="#ffffff66" stroke-width="1.2"/>
+            <rect x="-6" y="-116" width="12" height="7" rx="1.5" fill="#2b2b2b"/>
+            <line x1="-12" y1="-58" x2="-12" y2="-8" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>`;
+  }
+  return `<ellipse cx="${cx}" cy="150" rx="22" ry="3" fill="#000" opacity=".35"/>
+    <g transform="translate(${cx},148) scale(.82)">${body}
+      <rect x="-16" y="-52" width="32" height="30" rx="2" fill="#f5efe0"/>
+      <text y="${ty}" text-anchor="middle" font-size="8" font-weight="700" fill="#2a1d12" font-family="system-ui,sans-serif">${txt}</text>
+    </g>`;
+}
+
+/* Сцена «отмерь джиггером и влей» */
+function pourScene({into, amount, color, label, kind, after}){
+  let s = '', cx = 76, mouthY;
+  if(into==='tin'){ s += tinUp(cx, 64, after); mouthY = 64; }
+  else { s += glass(into, cx, after); mouthY = glassTop(into); }
+  const jx = 94, jy = mouthY - 38;
+  const lipX = jx + 6.5, lipY = jy + 11.3;  // нижний край наклонённого джиггера
+  s += `<path d="M${lipX},${lipY} Q${lipX-6},${(lipY+mouthY)/2} ${cx+6},${mouthY+6}"
+          stroke="${color}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  s += `<g transform="translate(${jx},${jy}) rotate(-120)">${jiggerLocal(color)}</g>`;
+  s += bottleUp(164, color, label, kind);
+  s += badge(amount);
+  return scene(s);
+}
+
+/* ============================================================
+   Отдельные сцены
+   ============================================================ */
+const SCN = {
+  iceGlass: (kind, text='лёд') => scene(glass(kind, 100, {ice:.95, cold:true}) + badge(text)),
+
+  egg: () => scene(
+    tinUp(92, 72, {content:'#f3efe0'}) +
+    `<g transform="translate(70,42) rotate(-35)">
+       <path d="M-13,0 A13,16 0 0 0 13,0 L9,-3 L5,1 L0,-3 L-5,1 L-9,-3 Z" fill="#f3e3c3" stroke="#c9b48c"/>
+     </g>
+     <g transform="translate(118,40) rotate(20)">
+       <path d="M-13,0 A13,16 0 0 0 13,0 L9,-3 L5,1 L0,-3 L-5,1 L-9,-3 Z" fill="#f3e3c3" stroke="#c9b48c"/>
+       <circle cx="0" cy="4" r="7" fill="#f4b400"/><circle cx="-2" cy="2" r="2" fill="#fff" opacity=".6"/>
+     </g>
+     <path d="M76,52 Q80,62 86,72" stroke="#fffdf3" stroke-opacity=".85" stroke-width="4" fill="none" stroke-linecap="round"/>
+     <text x="150" y="70" font-size="9" fill="#b5a693" font-family="system-ui,sans-serif">желток —</text>
+     <text x="150" y="81" font-size="9" fill="#b5a693" font-family="system-ui,sans-serif">не нужен</text>` +
+    badge('1 белок')),
+
+  shake: ({frost=false, noIce=false, time='10–15 сек'}) => scene(
+    shakerClosed(100, 88, -22, {frost, noIce}) + badge(noIce ? 'Dry shake' : 'Shake') + badge(time, true)),
+
+  addIce: (color=COL.sour) => scene(
+    tinUp(100, 70, {content:color, ice:true}) +
+    [[84,30,15],[104,18,-20],[118,40,30]].map(([x,y,r]) =>
+      `<rect x="${x}" y="${y}" width="14" height="14" rx="3" fill="#fff" fill-opacity=".45" stroke="#fff" transform="rotate(${r} ${x+7} ${y+7})"/>
+       <line x1="${x+7}" y1="${y-12}" x2="${x+7}" y2="${y-4}" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>`).join('') +
+    badge('лёд почти доверху')),
+
+  strain: (kind='rocks', g={ice:.95, layers:[{from:0,to:.42,color:COL.sour}], foam:[.42,.52]}, color=COL.sour) => {
+    let s = glass(kind, 66, g);
+    s += `<g transform="translate(0,${GLASS[kind].yT-82})">`;
+    s += `<path d="M104,57 Q88,56 76,62" stroke="${color}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M68,76 L68,96" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M56,60 L80,60 L68,77 Z" fill="url(#mesh)" stroke="#d7dde2" stroke-width="1.5"/>
+          <line x1="80" y1="60" x2="96" y2="64" stroke="#c0c8cf" stroke-width="2.5" stroke-linecap="round"/>`;
+    s += `<g transform="translate(92,36) rotate(-120)">${tinLocal(60,{closed:true, frost:true})}
+            <rect x="-24" y="-3" width="48" height="4" rx="2" fill="#c0c8cf"/>
+            ${[...Array(7)].map((_,i)=>`<circle cx="${-18+i*6}" cy="-6" r="3" fill="none" stroke="#c0c8cf" stroke-width="1.3"/>`).join('')}
+          </g></g>`;
+    return scene(s + badge('2 стрейнера'));
+  },
+
+  mintIn: () => scene(
+    glass('highball', 100, {mint:true}) +
+    [[78,30,-30],[112,20,40],[96,44,10]].map(([x,y,r])=>leaf(x,y,r,1.1)).join('') +
+    `<path d="M70,52 q-6,10 0,20 M130,46 q6,10 0,20" stroke="#ffffff66" stroke-width="2" fill="none"/>` +
+    badge('10 листьев')),
+
+  sugarIn: () => {
+    let s = glass('highball', 90, {mint:true, sugar:true});
+    s += `<line x1="96" y1="44" x2="150" y2="16" stroke="#c0c8cf" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="94" cy="45" rx="8" ry="4" fill="#c0c8cf" transform="rotate(-25 94 45)"/>
+          <ellipse cx="94" cy="43" rx="6" ry="2.5" fill="#fff" transform="rotate(-25 94 43)"/>`;
+    for(let i=0;i<10;i++) s += `<rect x="${90+(i*5)%9}" y="${52+i*8}" width="2.2" height="2.2" fill="#fff" opacity=".85"/>`;
+    return scene(s + badge('2 барные ложки'));
+  },
+
+  muddle: () => {
+    let s = glass('highball', 90, {mint:'muddled', sugar:true, layers:[{from:0,to:.12,color:COL.lemon,op:.6}]});
+    s += `<g transform="translate(96,128) rotate(18)">
+            <rect x="-6" y="-112" width="12" height="104" rx="5" fill="#c8a06a" stroke="#8a6537"/>
+            <rect x="-8" y="-12" width="16" height="12" rx="3" fill="#3a3a3a"/>
+          </g>
+          <g stroke="#f0a43a" stroke-width="2.5" fill="none" stroke-linecap="round">
+            <path d="M150,30 v26" marker-end="url(#arrow)"/><path d="M162,56 v-26" marker-end="url(#arrow)"/>
+          </g>`;
+    return scene(s + badge('Muddle'));
+  },
+
+  creamFloat: () => {
+    let s = glass('rocks', 76, {ice:.95, layers:[{from:0,to:.6,color:COL.russian},{from:.6,to:.72,color:COL.cream}]});
+    const Y = 142 - .72*(142-82);
+    s += `<line x1="80" y1="${Y-4}" x2="128" y2="${Y-50}" stroke="#c0c8cf" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="78" cy="${Y-2}" rx="7" ry="3.5" fill="#c0c8cf" transform="rotate(-20 78 ${Y-2})"/>`;
+    const jx=92, jy=Y-40;
+    s += `<path d="M${jx+6.5},${jy+11.3} Q${jx+2},${Y-20} 80,${Y-5}" stroke="${COL.cream}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <g transform="translate(${jx},${jy}) rotate(-120)">${jiggerLocal(COL.cream)}</g>`;
+    s += bottleUp(168, '#ffffff', 'Сливки', 'carton');
+    return scene(s + badge('20 мл по ложке'));
+  },
+};
+
+/* ============================================================
+   Рецепты
+   ============================================================ */
+const RECIPES = [
+  {
+    id:'whisky-sour', name:'Whisky Sour', ru:'Виски саур', glass:'Рокс', method:'Dry shake + Shake',
+    ingr:[
+      {name:'Виски (бурбон)', qty:45, unit:'мл'},
+      {name:'Лимонный сок', qty:30, unit:'мл'},
+      {name:'Сахарный сироп 1:1', qty:15, unit:'мл'},
+      {name:'Яичный белок (по желанию)', qty:1, unit:'шт.'},
+      {name:'Гарнир: коктейльная вишня + долька апельсина', qty:1, unit:'шт.'},
+    ],
+    steps:[
+      {t:'Охлади бокал', p:'Насыпь лёд в рокс доверху. Пусть бокал холодеет, пока готовишь коктейль.',
+       svg:()=>SCN.iceGlass('rocks','охлаждаем')},
+      {t:'Отдели белок', p:'Разбей яйцо и переливай желток из половинки в половинку скорлупы. Белок стекает в шейкер.',
+       svg:()=>SCN.egg()},
+      {t:'Налей виски', p:'Отмерь джиггером 45 мл виски и влей в шейкер.',
+       svg:()=>pourScene({into:'tin', amount:'45 мл', color:COL.whisky, label:'Виски', after:{content:'#d6b98a'}})},
+      {t:'Добавь лимонный сок', p:'30 мл лимонного сока.',
+       svg:()=>pourScene({into:'tin', amount:'30 мл', color:COL.lemon, label:'Лимон', kind:'clear', after:{content:'#dcc070'}})},
+      {t:'Добавь сироп', p:'15 мл сахарного сиропа.',
+       svg:()=>pourScene({into:'tin', amount:'15 мл', color:COL.syrup, label:'Сироп', kind:'clear', after:{content:COL.sour}})},
+      {t:'Dry shake без льда', p:'Закрой шейкер и тряси без льда 10–15 секунд, чтобы белок взбился в пену. Открывай осторожно: внутри давление.',
+       svg:()=>SCN.shake({noIce:true})},
+      {t:'Добавь лёд', p:'Насыпь в шейкер лёд почти доверху.',
+       svg:()=>SCN.addIce()},
+      {t:'Shake со льдом', p:'Закрой снова и тряси 10–15 секунд, пока шейкер не покроется инеем.',
+       svg:()=>SCN.shake({frost:true})},
+      {t:'Обнови лёд в бокале', p:'Слей из рокса натаявшую воду и насыпь свежий лёд.',
+       svg:()=>SCN.iceGlass('rocks','свежий лёд')},
+      {t:'Процеди дважды', p:'Держи стрейнер на шейкере и лей через ситечко (файн-стрейнер) в рокс. Пена получится гладкой.',
+       svg:()=>SCN.strain()},
+      {t:'Укрась и подавай', p:'Вишню и дольку апельсина наколи на шпажку и положи на бокал.',
+       svg:()=>scene(glass('rocks',100,{ice:.95, layers:[{from:0,to:.48,color:COL.sour}], foam:[.48,.62], garnish:'cherryOrange'}) + badge('готово'))},
+    ],
+    note:'<b>Без белка:</b> пропусти шаги 2 и 6 и сразу встряхивай со льдом. Ситечко тогда можно не использовать. Если получилось кисло, добавь 5 мл сиропа, если сладко — 5 мл сока.',
+  },
+  {
+    id:'sex-on-the-beach', name:'Sex on the Beach', ru:'с апельсиновым ликёром и персиковым соком', glass:'Хайбол', method:'Build',
+    ingr:[
+      {name:'Водка', qty:40, unit:'мл'},
+      {name:'Апельсиновый ликёр (Triple Sec / Cointreau)', qty:20, unit:'мл'},
+      {name:'Персиковый сок / нектар', qty:40, unit:'мл'},
+      {name:'Клюквенный сок / морс', qty:40, unit:'мл'},
+      {name:'Гарнир: долька апельсина + трубочка', qty:1, unit:'шт.'},
+    ],
+    steps:[
+      {t:'Лёд доверху', p:'Насыпь в хайбол лёд до самого верха. Чем больше льда, тем меньше коктейль разбавляется.',
+       svg:()=>SCN.iceGlass('highball')},
+      {t:'Налей водку', p:'Отмерь джиггером 40 мл водки и влей прямо в бокал.',
+       svg:()=>pourScene({into:'highball', amount:'40 мл', color:COL.vodka, label:'Водка', kind:'clear',
+                         after:{ice:.95, layers:[{from:0,to:.2,color:'#dcecf4',op:.35}]}})},
+      {t:'Апельсиновый ликёр', p:'Добавь 20 мл апельсинового ликёра.',
+       svg:()=>pourScene({into:'highball', amount:'20 мл', color:COL.triple, label:'Triple Sec',
+                         after:{ice:.95, layers:[{from:0,to:.3,color:COL.triple,op:.45}]}})},
+      {t:'Персиковый сок', p:'Добавь 40 мл персикового сока.',
+       svg:()=>pourScene({into:'highball', amount:'40 мл', color:COL.peach, label:'Персик', kind:'carton',
+                         after:{ice:.95, layers:[{from:0,to:.55,color:COL.peach}]}})},
+      {t:'Клюквенный сок последним', p:'Медленно влей 40 мл клюквенного сока. Он опустится вниз, и получится красивый «закат».',
+       svg:()=>pourScene({into:'highball', amount:'40 мл', color:COL.cran, label:'Клюква', kind:'carton',
+                         after:{ice:.95, layers:[{from:0,to:.8,color:'url(#sunset)'}]}})},
+      {t:'Перемешай (по желанию)', p:'Если хочешь ровный цвет, перемешай барной ложкой. Если нравятся слои, не трогай.',
+       svg:()=>scene(glass('highball',100,{ice:.95, layers:[{from:0,to:.8,color:'#e0603a'}], stir:true}) + badge('барная ложка'))},
+      {t:'Укрась и подавай', p:'Повесь дольку апельсина на край бокала и вставь трубочку.',
+       svg:()=>scene(glass('highball',100,{ice:.95, layers:[{from:0,to:.8,color:'url(#sunset)'}], garnish:'orangeWheel', straw:true}) + badge('готово'))},
+    ],
+    note:'<b>Про замену:</b> апельсиновый ликёр крепче и суше персикового шнапса, а персиковый нектар слаще апельсинового сока. Сделай пробную порцию: если слишком сладко, уменьши сок до 30 мл, если крепко — ликёр до 15 мл.',
+  },
+  {
+    id:'white-russian', name:'White Russian', ru:'Белый русский', glass:'Рокс', method:'Build + Stir',
+    ingr:[
+      {name:'Водка', qty:50, unit:'мл'},
+      {name:'Кофейный ликёр (Kahlúa или аналог)', qty:20, unit:'мл'},
+      {name:'Сливки 20–33 %', qty:20, unit:'мл'},
+    ],
+    steps:[
+      {t:'Лёд доверху', p:'Насыпь в рокс лёд до самого верха.',
+       svg:()=>SCN.iceGlass('rocks')},
+      {t:'Налей водку', p:'Отмерь джиггером 50 мл водки.',
+       svg:()=>pourScene({into:'rocks', amount:'50 мл', color:COL.vodka, label:'Водка', kind:'clear',
+                         after:{ice:.95, layers:[{from:0,to:.45,color:'#dcecf4',op:.35}]}})},
+      {t:'Кофейный ликёр', p:'Добавь 20 мл кофейного ликёра. Он опустится на дно.',
+       svg:()=>pourScene({into:'rocks', amount:'20 мл', color:COL.coffee, label:'Kahlúa',
+                         after:{ice:.95, layers:[{from:0,to:.25,color:COL.coffee},{from:.25,to:.6,color:'#dcecf4',op:.35}]}})},
+      {t:'Перемешай', p:'Перемешай барной ложкой 5–10 секунд (Stir).',
+       svg:()=>scene(glass('rocks',100,{ice:.95, layers:[{from:0,to:.6,color:COL.russian}], stir:true}) + badge('Stir 5–10 сек'))},
+      {t:'Сливки сверху', p:'Медленно влей 20 мл сливок по обратной стороне барной ложки, чтобы они легли слоем сверху.',
+       svg:()=>SCN.creamFloat()},
+      {t:'Подавай', p:'Можно подать слоями или перемешать. По желанию положи сверху 2–3 кофейных зерна.',
+       svg:()=>scene(glass('rocks',100,{ice:.95, layers:[{from:0,to:.6,color:COL.russian},{from:.6,to:.74,color:COL.cream}], beans:true}) + badge('готово'))},
+    ],
+    note:'<b>Бонус:</b> без сливок это <b>Black Russian</b> (водка 50 + кофейный ликёр 20). Докупать ничего не нужно.',
+  },
+  {
+    id:'pornstar-martini', name:'Pornstar Martini', ru:'домашняя версия: обычная водка, Triple Sec вместо ликёра маракуйи, домашний ванильный сироп, лимонный сок вместо лаймового, с белком', glass:'Коктейльный (мартини / купе)', method:'Dry shake + Shake',
+    ingr:[
+      {name:'Водка', qty:50, unit:'мл'},
+      {name:'Апельсиновый ликёр (Triple Sec) — вместо Passoã', qty:15, unit:'мл'},
+      {name:'Пюре маракуйи', qty:30, unit:'мл'},
+      {name:'Лимонный сок — вместо лаймового', qty:15, unit:'мл'},
+      {name:'Ванильный сироп (домашний)', qty:20, unit:'мл'},
+      {name:'Яичный белок', qty:1, unit:'шт.'},
+      {name:'Просекко (шот рядом)', qty:50, unit:'мл'},
+      {name:'Гарнир: половинка маракуйи', qty:1, unit:'шт.'},
+    ],
+    steps:[
+      {t:'Охлади бокал', p:'Насыпь лёд в коктейльный бокал или убери бокал в морозилку минут на 10.',
+       svg:()=>SCN.iceGlass('martini','охлаждаем')},
+      {t:'Отдели белок', p:'Белок вылей в шейкер, желток не нужен.',
+       svg:()=>SCN.egg()},
+      {t:'Налей водку', p:'Отмерь джиггером 50 мл водки и влей в шейкер.',
+       svg:()=>pourScene({into:'tin', amount:'50 мл', color:COL.vodka, label:'Водка', kind:'clear', after:{content:'#ece8de'}})},
+      {t:'Апельсиновый ликёр', p:'Добавь 15 мл Triple Sec. Он заменяет ликёр маракуйи.',
+       svg:()=>pourScene({into:'tin', amount:'15 мл', color:COL.triple, label:'Triple Sec', after:{content:'#f1d9b0'}})},
+      {t:'Пюре маракуйи', p:'Добавь 30 мл пюре. Если берёшь свежие плоды, выскобли ложкой мякоть 1–2 штук.',
+       svg:()=>pourScene({into:'tin', amount:'30 мл', color:COL.passion, label:'Пюре', kind:'carton', after:{content:'#f0c05a'}})},
+      {t:'Лимонный сок', p:'Добавь 15 мл лимонного сока.',
+       svg:()=>pourScene({into:'tin', amount:'15 мл', color:COL.lemon, label:'Лимон', kind:'clear', after:{content:'#e8c45a'}})},
+      {t:'Ванильный сироп', p:'Добавь 20 мл домашнего ванильного сиропа. Он заменяет ванильную водку.',
+       svg:()=>pourScene({into:'tin', amount:'20 мл', color:COL.vanilla, label:'Ваниль', kind:'clear', after:{content:COL.pstar}})},
+      {t:'Dry shake без льда', p:'Закрой шейкер и тряси без льда 10–15 секунд, чтобы белок взбился. Открывай осторожно.',
+       svg:()=>SCN.shake({noIce:true})},
+      {t:'Добавь лёд', p:'Насыпь в шейкер лёд почти доверху.',
+       svg:()=>SCN.addIce(COL.pstar)},
+      {t:'Shake со льдом', p:'Тряси 10–15 секунд, пока шейкер не покроется инеем.',
+       svg:()=>SCN.shake({frost:true})},
+      {t:'Процеди дважды', p:'Выкинь лёд из бокала. Лей через стрейнер и ситечко: оно задержит косточки маракуйи и сделает пену гладкой.',
+       svg:()=>SCN.strain('martini', {layers:[{from:0,to:.55,color:COL.pstar}], foam:[.55,.75]}, COL.pstar)},
+      {t:'Укрась и подавай', p:'Положи половинку маракуйи на пену срезом вверх. Рядом поставь шот с 50 мл холодного просекко.',
+       svg:()=>scene(glass('martini',82,{layers:[{from:0,to:.55,color:COL.pstar}], foam:[.55,.75], garnish:'passion'})
+                     + glass('shot',162,{layers:[{from:0,to:.85,color:COL.prosecco}], bubbles:true}) + badge('готово'))},
+    ],
+    note:'<b>Как пить:</b> просекко выпивают отдельно, вприкуску, или вливают в коктейль. <b>Баланс:</b> пюре несладкое, поэтому если получилось кисло, добавь ещё 5 мл ванильного сиропа. <b>Ванильный сироп (сварить заранее):</b> 100 г сахара + 100 мл воды + 1–2 пакетика ванильного сахара. Нагревать и помешивать, пока сахар не растворится, затем остудить. Получится ≈ 160 мл, хватит на 8 коктейлей. Хранить в холодильнике до 2 недель. Вместо ванильного сахара подойдёт ½ ч. л. ванильного экстракта (добавить в остывший сироп) или половинка стручка ванили.',
+  },
+  {
+    id:'daiquiri', name:'Daiquiri', ru:'Дайкири (sweet): лимонный сок вместо лаймового, лайм на гарнир', glass:'Коктейльный (мартини / купе)', method:'Shake',
+    ingr:[
+      {name:'Белый ром', qty:45, unit:'мл'},
+      {name:'Лимонный сок — вместо лаймового', qty:25, unit:'мл'},
+      {name:'Сахарный сироп 1:1', qty:15, unit:'мл'},
+      {name:'Гарнир: кружок лайма', qty:1, unit:'шт.'},
+    ],
+    steps:[
+      {t:'Охлади бокал', p:'Насыпь лёд в коктейльный бокал или убери бокал в морозилку минут на 10.',
+       svg:()=>SCN.iceGlass('martini','охлаждаем')},
+      {t:'Налей ром', p:'Отмерь джиггером 45 мл белого рома и влей в шейкер.',
+       svg:()=>pourScene({into:'tin', amount:'45 мл', color:COL.rum, label:'Ром', kind:'clear', after:{content:'#e6ecee'}})},
+      {t:'Добавь лимонный сок', p:'25 мл лимонного сока.',
+       svg:()=>pourScene({into:'tin', amount:'25 мл', color:COL.lemon, label:'Лимон', kind:'clear', after:{content:'#ece9b0'}})},
+      {t:'Добавь сироп', p:'15 мл сахарного сиропа.',
+       svg:()=>pourScene({into:'tin', amount:'15 мл', color:COL.syrup, label:'Сироп', kind:'clear', after:{content:COL.daiq}})},
+      {t:'Добавь лёд', p:'Насыпь в шейкер лёд почти доверху.',
+       svg:()=>SCN.addIce(COL.daiq)},
+      {t:'Shake со льдом', p:'Закрой шейкер и тряси 10–15 секунд, пока он не покроется инеем.',
+       svg:()=>SCN.shake({frost:true})},
+      {t:'Процеди дважды', p:'Выкинь лёд из бокала. Лей через стрейнер и ситечко, чтобы в бокал не попали осколки льда и мякоть.',
+       svg:()=>SCN.strain('martini', {layers:[{from:0,to:.72,color:COL.daiq}]}, COL.daiq)},
+      {t:'Укрась и подавай', p:'Надрежь кружок лайма и надень его на край бокала.',
+       svg:()=>scene(glass('martini',100,{layers:[{from:0,to:.72,color:COL.daiq}], garnish:'limeWheel'}) + badge('готово'))},
+    ],
+    note:'<b>Про лимон:</b> по кислотности лимонный сок почти такой же, как лаймовый, поэтому объёмы те же. Вкус будет мягче и менее «зелёный», чем у классики. Попробуй первую порцию: если кисло, добавь 5 мл сиропа, если сладко — 5 мл сока.',
+  },
+  {
+    id:'mojito', name:'Mojito', ru:'Мохито: лимонный сок вместо лаймового, лайм на гарнир', glass:'Хайбол', method:'Muddle + Build + Stir',
+    ingr:[
+      {name:'Листья мяты', qty:10, unit:'шт.'},
+      {name:'Сахар', qty:2, unit:'бар. л.'},
+      {name:'Лимонный сок — вместо лаймового', qty:30, unit:'мл'},
+      {name:'Белый ром', qty:40, unit:'мл'},
+      {name:'Содовая (газированная вода)', qty:100, unit:'мл'},
+      {name:'Гарнир: веточка мяты + кружок лайма + трубочка', qty:1, unit:'шт.'},
+    ],
+    steps:[
+      {t:'Мята в бокал', p:'Хлопни листья мяты между ладонями, чтобы раскрылся аромат, и положи 10 листьев на дно хайбола.',
+       svg:()=>SCN.mintIn()},
+      {t:'Сахар', p:'Насыпь сверху 2 барные ложки сахара (≈ 10 г).',
+       svg:()=>SCN.sugarIn()},
+      {t:'Лимонный сок', p:'Влей 30 мл лимонного сока.',
+       svg:()=>pourScene({into:'highball', amount:'30 мл', color:COL.lemon, label:'Лимон', kind:'clear',
+                         after:{mint:true, sugar:true, layers:[{from:0,to:.12,color:COL.lemon,op:.6}]}})},
+      {t:'Подави мадлером', p:'Аккуратно подави мяту с сахаром и соком 5–6 раз, пока сахар не начнёт растворяться. Не перетирай мяту в кашу, иначе появится горечь.',
+       svg:()=>SCN.muddle()},
+      {t:'Лёд доверху', p:'Насыпь лёд до самого верха. Лучше колотый: заверни кубики в пакет и разбей скалкой.',
+       svg:()=>scene(glass('highball',100,{mint:'muddled', layers:[{from:0,to:.12,color:COL.lemon,op:.6}], ice:.95}) + badge('лёд доверху'))},
+      {t:'Налей ром', p:'Отмерь джиггером 40 мл белого рома.',
+       svg:()=>pourScene({into:'highball', amount:'40 мл', color:COL.rum, label:'Ром', kind:'clear',
+                         after:{mint:'muddled', ice:.95, layers:[{from:0,to:.35,color:COL.mojito,op:.6}]}})},
+      {t:'Долей содовой', p:'Долей содовую почти до края, примерно 100 мл.',
+       svg:()=>pourScene({into:'highball', amount:'≈ 100 мл', color:COL.soda, label:'Сода', kind:'clear',
+                         after:{mint:'muddled', ice:.95, layers:[{from:0,to:.88,color:COL.mojito,op:.55}], bubbles:true}})},
+      {t:'Перемешай снизу вверх', p:'Барной ложкой подними мяту со дна и перемешай 3–4 движениями снизу вверх.',
+       svg:()=>scene(glass('highball',100,{mint:'muddled', ice:.95, layers:[{from:0,to:.88,color:COL.mojito,op:.55}], stir:true}) + badge('Stir'))},
+      {t:'Укрась и подавай', p:'Вставь веточку мяты и трубочку, повесь кружок лайма на край.',
+       svg:()=>scene(glass('highball',100,{mint:'muddled', ice:.95, layers:[{from:0,to:.88,color:COL.mojito,op:.55}], garnish:'mintLime', straw:true}) + badge('готово'))},
+    ],
+    note:'<b>Про лимон:</b> с лимоном мохито получается чуть мягче, объёмы не меняются. <b>Сахар плохо растворяется?</b> Замени его на 15–20 мл сахарного сиропа, тогда сироп нужно сварить чуть больше. <b>Без алкоголя:</b> просто не добавляй ром.',
+  },
+];
+
+/* ============================================================
+   Расчёт покупок
+   ============================================================ */
+const fmtNum = x => x.toLocaleString('ru-RU', {maximumFractionDigits:2});
+const fmtMl = ml => ml >= 1000 ? `${fmtNum(ml/1000)} л` : `${fmtNum(ml)} мл`;
+const pcs = (k, one) => `${k} × ${one}`;
+
+function totals(n){
+  const whisky = 45*n, vodka = (40+50+50)*n, triple = (20+15)*n, coffee = 20*n, rum = (45+40)*n;
+  const lemonMl = (30+15+25+30)*n, syrup = (15+15)*n, peach = 40*n, cran = 40*n, cream = 20*n, soda = 100*n;
+  const sugar = Math.max(50, Math.ceil(syrup/1.6/10)*10);       // 100 г сахара + 100 мл воды ≈ 160 мл сиропа
+  const oranges = Math.max(1, Math.ceil(2*n/8));                // ~8 долек с апельсина, 2 дольки на набор
+  const puree = 30*n, vanilla = 20*n, prosecco = 50*n;
+  const vSugar = Math.max(50, Math.ceil(vanilla/1.6/10)*10);
+  const ice = Math.ceil(0.3*RECIPES.length*n);
+  return [
+    {group:'Алкоголь'},
+    {name:'Виски (бурбон)', need:fmtMl(whisky), buy:pcs(Math.ceil(whisky/700),'бут. 0,7 л'), for:'Whisky Sour'},
+    {name:'Водка', need:fmtMl(vodka), buy:pcs(Math.ceil(vodka/500),'бут. 0,5 л'), for:'Sex on the Beach (40) + White Russian (50) + Pornstar (50)'},
+    {name:'Просекко / брют-игристое', need:fmtMl(prosecco), buy:pcs(Math.ceil(prosecco/750),'бут. 0,75 л'), for:'Pornstar Martini (шот рядом)'},
+    {name:'Апельсиновый ликёр (Triple Sec / Cointreau)', need:fmtMl(triple), buy:pcs(Math.ceil(triple/500),'бут. 0,5 л'), for:'Sex on the Beach (20) + Pornstar (15)'},
+    {name:'Кофейный ликёр (Kahlúa)', need:fmtMl(coffee), buy:pcs(Math.ceil(coffee/500),'бут. 0,5 л'), for:'White Russian'},
+    {name:'Белый ром', need:fmtMl(rum), buy:pcs(Math.ceil(rum/700),'бут. 0,7 л'), for:'Daiquiri (45) + Mojito (40)'},
+    {group:'Соки, сироп, молочное'},
+    {name:'Лимонный сок (готовый, 100 %)', need:fmtMl(lemonMl), buy:`${fmtMl(lemonMl)} + немного в запас`, for:'Whisky Sour (30) + Pornstar (15) + Daiquiri (25) + Mojito (30)'},
+    {name:'Сахарный сироп 1:1', need:fmtMl(syrup), buy:`сахар ${sugar} г + вода ${sugar} мл`, for:'Whisky Sour + Daiquiri (сварить заранее)'},
+    {name:'Сахар (в мохито)', need:`${2*n} бар. л. ≈ ${10*n} г`, buy:'из той же пачки, что на сиропы', for:'Mojito'},
+    {name:'Мята', need:`${10*n} листьев + ${n} веточек`, buy:`${Math.ceil(n/3)} пучк.`, for:'Mojito (1 пучок ≈ на 3 коктейля)'},
+    {name:'Содовая / газированная вода', need:fmtMl(soda), buy:pcs(Math.ceil(soda/1000),'бут. 1 л'), for:'Mojito'},
+    {name:'Пюре маракуйи', need:fmtMl(puree), buy:`${fmtMl(puree)} замороженного пюре или ≈ ${Math.ceil(puree/20)} плодов`, for:'Pornstar Martini (1 плод ≈ 20 мл мякоти)'},
+    {name:'Ванильный сироп (домашний)', need:fmtMl(vanilla), buy:`сахар ${vSugar} г + вода ${vSugar} мл + ${Math.ceil(vSugar/100)}–${2*Math.ceil(vSugar/100)} пак. ванильного сахара`, for:'Pornstar Martini (сварить заранее)'},
+    {name:'Персиковый сок / нектар', need:fmtMl(peach), buy:pcs(Math.ceil(peach/1000),'пачка 1 л'), for:'Sex on the Beach'},
+    {name:'Клюквенный сок / морс', need:fmtMl(cran), buy:pcs(Math.ceil(cran/1000),'пачка 1 л'), for:'Sex on the Beach'},
+    {name:'Сливки 20–33 %', need:fmtMl(cream), buy:pcs(Math.ceil(cream/200),'пачка 200 мл'), for:'White Russian'},
+    {name:'Яйца (белок)', need:`${2*n} шт.`, buy:`${2*n} шт.`, for:'Whisky Sour + Pornstar Martini'},
+    {group:'Гарнир, лёд, расходники'},
+    {name:'Апельсины', need:`${2*n} долек`, buy:`${oranges} шт.`, for:'Whisky Sour + Sex on the Beach'},
+    {name:'Лаймы на гарнир', need:`${2*n} кружков`, buy:`${Math.max(1, Math.ceil(2*n/6))} шт.`, for:'Daiquiri + Mojito (1 лайм ≈ 6 кружков)'},
+    {name:'Маракуйя на гарнир', need:`${n} половинок`, buy:`${Math.ceil(n/2)} шт.`, for:'Pornstar Martini'},
+    {name:'Коктейльная вишня', need:`${n} шт.`, buy:pcs(Math.ceil(n/25),'банка'), for:'Whisky Sour'},
+    {name:'Лёд в кубиках', need:`≈ ${ice} кг`, buy:`${ice+Math.max(1,Math.ceil(ice*.2))} кг (с запасом)`, for:'Все коктейли'},
+    {name:'Трубочки', need:`${2*n} шт.`, buy:'1 упаковка', for:'Sex on the Beach + Mojito'},
+    {name:'Шпажки', need:`${n} шт.`, buy:'1 упаковка', for:'Whisky Sour'},
+  ];
+}
+
+/* ============================================================
+   Инструменты и посуда
+   ============================================================ */
+const ALL = 'Все';
+function equipment(n){
+  return [
+    {group:'Барный инвентарь'},
+    {img:'shaker', name:'Шейкер (бостон или кобблер)', qty:'1', why:'Взбить и охладить коктейль', for:'Whisky Sour, Pornstar Martini, Daiquiri'},
+    {img:'jigger', name:'Джиггер (мерный стаканчик 20/40 или 25/50 мл)', qty:'1–2', why:'Точно отмерить объём', for:ALL},
+    {img:'strainer', name:'Стрейнер (Хоторн, с пружиной)', qty:'1', why:'Процедить коктейль из шейкера, задержать лёд', for:'Whisky Sour, Pornstar Martini, Daiquiri'},
+    {img:'fine', name:'Файн-стрейнер (мелкое ситечко)', qty:'1', why:'Двойная фильтрация: гладкая пена, без косточек маракуйи', for:'Whisky Sour, Pornstar Martini, Daiquiri'},
+    {img:'barspoon', name:'Барная ложка', qty:'1', why:'Перемешать, налить слой сливок, отмерить сахар', for:'Sex on the Beach, White Russian, Mojito'},
+    {name:'Мадлер (пестик) или пестик на конце барной ложки', qty:'1', why:'Подавить мяту с сахаром и соком', for:'Mojito'},
+    {name:'Гейзеры (насадки на бутылки)', qty:'по желанию', why:'Наливать быстрее и не проливать', for:ALL},
+    {group:'Бокалы'},
+    {img:'rocks', name:'Рокс / олд фэшн (250–300 мл)', qty:`${2*n} шт.`, why:'Низкий широкий бокал', for:'Whisky Sour, White Russian'},
+    {img:'highball', name:'Хайбол (300–350 мл)', qty:`${2*n} шт.`, why:'Высокий узкий бокал', for:'Sex on the Beach, Mojito'},
+    {img:'martini', name:'Коктейльный бокал: мартини или купе (150–200 мл)', qty:`${2*n} шт.`, why:'Бокал на ножке', for:'Pornstar Martini, Daiquiri'},
+    {img:'shot', name:'Шоты (50 мл)', qty:`${n} шт.`, why:'Просекко рядом с коктейлем', for:'Pornstar Martini'},
+    {group:'Лёд и подача'},
+    {img:'bucket', name:'Ведёрко или большая миска для льда', qty:'1', why:'Лёд под рукой', for:ALL},
+    {img:'tongs', name:'Совок или щипцы для льда', qty:'1', why:'Не брать лёд руками', for:ALL},
+    {name:'Место в морозилке или сумка-холодильник', qty:'—', why:'Хранить запас льда', for:ALL},
+    {name:'Трубочки', qty:`${2*n} шт.`, why:'Подача', for:'Sex on the Beach, Mojito'},
+    {name:'Шпажки', qty:`${n} шт.`, why:'Гарнир: вишня + апельсин', for:'Whisky Sour'},
+    {group:'Подготовка и уборка'},
+    {name:'Острый нож и разделочная доска', qty:'1', why:'Резать цитрусовые и маракуйю', for:ALL},
+    {name:'Кастрюлька', qty:'1', why:'Сварить сахарный и ванильный сиропы', for:'Whisky Sour, Pornstar Martini'},
+    {name:'Бутылки или банки с крышкой', qty:'2', why:'Сахарный и ванильный сиропы', for:'Whisky Sour, Pornstar Martini, Daiquiri, Mojito'},
+    {name:'Плотный пакет и скалка', qty:'1', why:'Расколоть лёд для мохито (по желанию)', for:'Mojito'},
+    {name:'Чайная ложка', qty:'1', why:'Выскоблить мякоть маракуйи, если берёшь свежие плоды', for:'Pornstar Martini'},
+    {name:'Миска', qty:'1–2', why:'Отделять белки', for:'Whisky Sour, Pornstar Martini'},
+    {name:'Кувшин с водой', qty:'1', why:'Ополаскивать шейкер и джиггер между коктейлями', for:ALL},
+    {name:'Барные полотенца / салфетки', qty:'2–3', why:'Вытирать руки, инвентарь, стойку', for:ALL},
+  ];
+}
+
+const CREDITS = [{"title": "File:Shaker - 2.jpg", "page": "https://commons.wikimedia.org/wiki/File:Shaker_-_2.jpg", "license": "CC BY-SA 3.0", "artist": "Clément Bucco-Lechat"}, {"title": "File:Jigger.jpg", "page": "https://commons.wikimedia.org/wiki/File:Jigger.jpg", "license": "CC BY-SA 3.0", "artist": "JuMiNi"}, {"title": "File:Cocktail-strainer.jpg", "page": "https://commons.wikimedia.org/wiki/File:Cocktail-strainer.jpg", "license": "CC BY-SA 3.0", "artist": "MyName (Melikamp)"}, {"title": "File:Double straining a cocktail.jpg", "page": "https://commons.wikimedia.org/wiki/File:Double_straining_a_cocktail.jpg", "license": "CC BY 4.0", "artist": "SKopp"}, {"title": "File:Bar spoon pestle.jpeg", "page": "https://commons.wikimedia.org/wiki/File:Bar_spoon_pestle.jpeg", "license": "CC BY-SA 3.0", "artist": "Malkoitrek H2O"}, {"title": "File:Old Fashioned Glass.jpg", "page": "https://commons.wikimedia.org/wiki/File:Old_Fashioned_Glass.jpg", "license": "CC BY-SA 3.0", "artist": "Andreas Argirakis"}, {"title": "File:Collins Glass.gif", "page": "https://commons.wikimedia.org/wiki/File:Collins_Glass.gif", "license": "Public domain", "artist": "FrozenMan at English Wikipedia"}, {"title": "File:Cocktail-glass.jpg", "page": "https://commons.wikimedia.org/wiki/File:Cocktail-glass.jpg", "license": "Public domain", "artist": "Evan-Amos"}, {"title": "File:Three shotglasses.jpg", "page": "https://commons.wikimedia.org/wiki/File:Three_shotglasses.jpg", "license": "CC BY-SA 2.5", "artist": "Kelly Martin"}, {"title": "File:Ice buckets and sparkling wine.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ice_buckets_and_sparkling_wine.jpg", "license": "CC BY-SA 2.0", "artist": "dionhinchcliffe"}, {"title": "File:Ice things 2.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ice_things_2.jpg", "license": "CC BY-SA 4.0", "artist": "Achim Schleuning"}];
+/* ============================================================
+   Рендер
+   ============================================================ */
+function renderCocktails(){
+  document.getElementById('nav').innerHTML =
+    RECIPES.map(r=>`<a href="#${r.id}">${r.name}</a>`).join('') + '<a href="#shopping">🛒 Покупки</a><a href="#equipment">🧰 Инструменты</a>';
+
+  document.getElementById('cocktails').innerHTML = RECIPES.map((r,ri)=>`
+    <section class="panel" id="${r.id}">
+      <div class="cocktail-head">
+        <div><h2>${ri+1}. ${r.name}</h2><div class="sub" style="margin:0">${r.ru}</div></div>
+        <div class="tags"><span class="tag">🥃 ${r.glass}</span><span class="tag">⚙️ ${r.method}</span></div>
+      </div>
+      <table class="ingr">
+        <thead><tr><th>Ингредиент</th><th>На 1 порцию</th><th>На <span class="nval"></span> порц.</th></tr></thead>
+        <tbody>${r.ingr.map(i=>`<tr><td>${i.name}</td><td>${i.qty} ${i.unit}</td>
+          <td class="num" data-qty="${i.qty}" data-unit="${i.unit}"></td></tr>`).join('')}</tbody>
+      </table>
+      <div class="steps">
+        ${r.steps.map((s,si)=>`
+          <div class="step">${s.svg()}
+            <div class="body"><span class="n">${si+1}</span><span class="t">${s.t}</span><p>${s.p}</p></div>
+          </div>`).join('')}
+      </div>
+      ${r.note?`<div class="note">${r.note}</div>`:''}
+    </section>`).join('');
+}
+
+function update(){
+  const inp = document.getElementById('n');
+  let n = parseInt(inp.value, 10);
+  if(!Number.isFinite(n) || n < 1) n = 1;
+  if(n > 200) n = 200;
+  if(String(n) !== inp.value && document.activeElement !== inp) inp.value = n;
+  localStorage.setItem('bar-n', n);
+
+  document.getElementById('totalDrinks').textContent = n * RECIPES.length;
+  document.querySelectorAll('.nval').forEach(e => e.textContent = n);
+  document.querySelectorAll('td[data-qty]').forEach(td => {
+    const q = +td.dataset.qty * n, u = td.dataset.unit;
+    td.textContent = u === 'мл' ? fmtMl(q) : `${q} ${u}`;
+  });
+  document.getElementById('equip').innerHTML = equipment(n).map(r => r.group
+    ? `<tr class="group"><td colspan="4">${r.group}</td></tr>`
+    : `<tr><td><div class="eq">${r.img?`<img src="images/${r.img}.jpg" alt="${r.name}" loading="lazy">`:'<div class="ph">·</div>'}<span>${r.name}</span></div></td><td class="num">${r.qty}</td><td>${r.why}</td><td class="for">${r.for}</td></tr>`
+  ).join('');
+  document.getElementById('totals').innerHTML = totals(n).map(r => r.group
+    ? `<tr class="group"><td colspan="4">${r.group}</td></tr>`
+    : `<tr><td>${r.name}</td><td class="num">${r.need}</td><td class="buy">${r.buy}</td><td class="for">${r.for}</td></tr>`
+  ).join('');
+}
+
+renderCocktails();
+const LIC = {'CC BY-SA 2.0':'https://creativecommons.org/licenses/by-sa/2.0/','CC BY-SA 2.5':'https://creativecommons.org/licenses/by-sa/2.5/',
+  'CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 4.0':'https://creativecommons.org/licenses/by-sa/4.0/','CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/'};
+document.getElementById('credits').innerHTML = CREDITS.map(c =>
+  `<li><a href="${c.page}">${c.title.replace('File:','')}</a> — ${c.artist}, ${LIC[c.license]?`<a href="${LIC[c.license]}">${c.license}</a>`:c.license}</li>`).join('');
+const saved = parseInt(localStorage.getItem('bar-n'), 10);
+if(saved > 0) document.getElementById('n').value = saved;
+document.getElementById('n').addEventListener('input', update);
+document.getElementById('n').addEventListener('change', update);
+document.getElementById('minus').onclick = () => { const i = document.getElementById('n'); i.value = Math.max(1, (+i.value||1) - 1); update(); };
+document.getElementById('plus').onclick  = () => { const i = document.getElementById('n'); i.value = Math.min(200, (+i.value||0) + 1); update(); };
+update();
+</script>
+</body>
+</html>
