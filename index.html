@@ -41,10 +41,33 @@
   tr.group td{color:var(--text);font-weight:700;background:var(--panel2);border-bottom:0}
   .hint{color:var(--muted);font-size:.9rem;margin:12px 0 0}
 
-  /* навигация */
-  .nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-  .nav a{color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--panel)}
+  /* навигация: закреплённое меню-вкладки */
+  .nav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;margin:0 -16px 20px;padding:10px 16px;
+       background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .nav a{color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--panel);white-space:nowrap}
   .nav a:hover{border-color:var(--accent)}
+  .nav a.active{background:var(--accent);border-color:var(--accent);color:#1a1208;font-weight:700}
+
+  /* страницы-вкладки */
+  .page{display:none}
+  .page.active{display:block}
+  .pager{display:flex;justify-content:space-between;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+  .pager a{flex:0 1 48%;color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel2)}
+  .pager a:hover{border-color:var(--accent)}
+  .pager a small{display:block;color:var(--muted);font-size:.8rem}
+  .pager .next{text-align:right;margin-left:auto}
+
+  /* раскладушки */
+  .fold{margin-bottom:14px}
+  .fold > summary{cursor:pointer;list-style:none;font-weight:700;color:var(--accent);padding:6px 0;user-select:none}
+  .fold > summary::-webkit-details-marker{display:none}
+  .fold > summary::before{content:"▾";display:inline-block;width:1.2em;transition:transform .15s}
+  .fold:not([open]) > summary::before{transform:rotate(-90deg)}
+  .grp-btn{all:unset;cursor:pointer;display:block;width:100%;font-weight:700}
+  .grp-btn .chev{display:inline-block;width:1.2em;transition:transform .15s}
+  .grp-btn .cnt{color:var(--muted);font-weight:400}
+  tbody.collapsed .chev{transform:rotate(-90deg)}
+  tbody.collapsed tr:not(.group){display:none}
 
   /* коктейль */
   .cocktail-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:14px}
@@ -64,16 +87,55 @@
   .note b{color:var(--text)}
 
   .eq{display:flex;align-items:center;gap:12px}
-  .eq .ph,.eq img{flex:0 0 80px;width:80px;height:80px;border-radius:10px}
-  .eq img{object-fit:contain;background:#fff;cursor:zoom-in;transition:transform .2s;position:relative}
-  .eq img:hover{transform:scale(2.6);z-index:5;box-shadow:0 10px 30px #000a}
-  .eq .ph{background:var(--panel2);display:grid;place-items:center;color:#5c4d3e;font-size:1.6rem}
-  .credits{color:var(--muted);font-size:.8rem}
+  .eq .ico,.eq img{flex:0 0 80px;width:80px;height:80px;border-radius:10px}
+  .eq img{object-fit:contain;background:#fff;transition:transform .2s;position:relative}
+  @media (hover:hover){
+    .eq img{cursor:zoom-in}
+    .eq img:hover{transform:scale(2.6);z-index:5;box-shadow:0 10px 30px #000a}
+  }
+  .eq .ico{background:var(--panel2);display:grid;place-items:center;font-size:2.4rem;line-height:1}
+
+  /* телефон */
+  @media (max-width:640px){
+    body{font-size:15px}
+    .wrap{padding:14px 10px 40px}
+    h1{font-size:1.6rem}
+    h2{font-size:1.25rem}
+    .panel{padding:14px 12px;border-radius:12px;margin-bottom:16px}
+    .counter{gap:10px}
+    .stepper button{width:44px;height:44px}
+    .stepper input{height:44px;width:70px}
+    th,td{padding:6px 6px}
+    .nav{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -10px 14px;padding:8px 10px}
+    .nav::-webkit-scrollbar{display:none}
+    .nav a{padding:5px 11px;font-size:.9rem}
+    .pager a{padding:8px 10px;font-size:.9rem}
+    .steps{grid-template-columns:1fr 1fr;gap:10px}
+    .step .body{padding:8px 9px 10px}
+    .step p{font-size:.85rem}
+    .eq .ico,.eq img{flex-basis:52px;width:52px;height:52px}
+    .eq .ico{font-size:1.6rem}
+
+    /* таблицы покупок и инструментов — карточками */
+    table.cards thead{display:none}
+    table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
+    table.cards tr{padding:10px 0;border-bottom:1px solid var(--line)}
+    table.cards td{border:0;padding:2px 0;white-space:normal}
+    table.cards td:first-child{font-weight:600;margin-bottom:4px}
+    table.cards td[data-label]::before{content:attr(data-label) ": ";color:var(--muted);font-weight:400;font-size:.85rem}
+    table.cards tr.group{padding:0;border:0;margin-top:10px}
+    table.cards tr.group td{padding:6px 10px;border-radius:8px}
+  }
+  @media (max-width:400px){
+    .steps{grid-template-columns:1fr}
+  }
+  .credits{color:var(--muted);font-size:.8rem;margin-top:16px}
   .credits a{color:var(--muted)}
   @media print{
     body{background:#fff;color:#000}
     .panel,.step{break-inside:avoid}
-    .nav,.stepper button{display:none}
+    .nav,.stepper button,.pager{display:none}
+    .page{display:block}
   }
 </style>
 </head>
@@ -122,31 +184,30 @@
     </div>
   </section>
 
-  <section class="panel" id="shopping">
+  <div id="nav-anchor"></div>
+  <nav class="nav" id="nav" aria-label="Разделы"></nav>
+
+  <section class="panel page" id="sec-shopping" data-page="shopping">
     <h3>🛒 Что нужно на всех</h3>
-    <table>
+    <table class="cards" id="totals">
       <thead><tr><th>Ингредиент</th><th>Нужно</th><th>Купить</th><th>Для чего</th></tr></thead>
-      <tbody id="totals"></tbody>
     </table>
     <p class="hint">«Купить» округлено до целых бутылок и упаковок. Лёд считается примерно по 300 г на коктейль: он нужен и в шейкер, и в бокал, поэтому возьми с запасом.</p>
   </section>
 
-  <section class="panel" id="equipment">
+  <section class="panel page" id="sec-equipment" data-page="equipment">
     <h3>🧰 Инструменты и посуда</h3>
-    <table>
+    <table class="cards" id="equip">
       <thead><tr><th>Что</th><th>Сколько</th><th>Зачем</th><th>В каких коктейлях</th></tr></thead>
-      <tbody id="equip"></tbody>
     </table>
     <p class="hint">Количество бокалов посчитано так, чтобы каждый коктейль подать в чистый бокал и не мыть посуду по ходу вечера. Если готов мыть, хватит по 2–3 бокала каждого типа.</p>
+    <div class="credits">
+      <b>Фото инструментов и посуды:</b> Wikimedia Commons.
+      <ul id="credits"></ul>
+    </div>
   </section>
 
-  <nav class="nav" id="nav"></nav>
   <div id="cocktails"></div>
-
-  <section class="panel credits">
-    <b>Фото инструментов и посуды:</b> Wikimedia Commons.
-    <ul id="credits"></ul>
-  </section>
 </div>
 
 <script>
@@ -748,8 +809,8 @@ function equipment(n){
     {img:'strainer', name:'Стрейнер (Хоторн, с пружиной)', qty:'1', why:'Процедить коктейль из шейкера, задержать лёд', for:'Whisky Sour, Pornstar Martini, Daiquiri'},
     {img:'fine', name:'Файн-стрейнер (мелкое ситечко)', qty:'1', why:'Двойная фильтрация: гладкая пена, без косточек маракуйи', for:'Whisky Sour, Pornstar Martini, Daiquiri'},
     {img:'barspoon', name:'Барная ложка', qty:'1', why:'Перемешать, налить слой сливок, отмерить сахар', for:'Sex on the Beach, White Russian, Mojito'},
-    {name:'Мадлер (пестик) или пестик на конце барной ложки', qty:'1', why:'Подавить мяту с сахаром и соком', for:'Mojito'},
-    {name:'Гейзеры (насадки на бутылки)', qty:'по желанию', why:'Наливать быстрее и не проливать', for:ALL},
+    {icon:'🪵', name:'Мадлер (пестик) или пестик на конце барной ложки', qty:'1', why:'Подавить мяту с сахаром и соком', for:'Mojito'},
+    {icon:'🍾', name:'Гейзеры (насадки на бутылки)', qty:'по желанию', why:'Наливать быстрее и не проливать', for:ALL},
     {group:'Бокалы'},
     {img:'rocks', name:'Рокс / олд фэшн (250–300 мл)', qty:`${2*n} шт.`, why:'Низкий широкий бокал', for:'Whisky Sour, White Russian'},
     {img:'highball', name:'Хайбол (300–350 мл)', qty:`${2*n} шт.`, why:'Высокий узкий бокал', for:'Sex on the Beach, Mojito'},
@@ -758,18 +819,18 @@ function equipment(n){
     {group:'Лёд и подача'},
     {img:'bucket', name:'Ведёрко или большая миска для льда', qty:'1', why:'Лёд под рукой', for:ALL},
     {img:'tongs', name:'Совок или щипцы для льда', qty:'1', why:'Не брать лёд руками', for:ALL},
-    {name:'Место в морозилке или сумка-холодильник', qty:'—', why:'Хранить запас льда', for:ALL},
-    {name:'Трубочки', qty:`${2*n} шт.`, why:'Подача', for:'Sex on the Beach, Mojito'},
-    {name:'Шпажки', qty:`${n} шт.`, why:'Гарнир: вишня + апельсин', for:'Whisky Sour'},
+    {icon:'🧊', name:'Место в морозилке или сумка-холодильник', qty:'—', why:'Хранить запас льда', for:ALL},
+    {icon:'🥤', name:'Трубочки', qty:`${2*n} шт.`, why:'Подача', for:'Sex on the Beach, Mojito'},
+    {icon:'🍢', name:'Шпажки', qty:`${n} шт.`, why:'Гарнир: вишня + апельсин', for:'Whisky Sour'},
     {group:'Подготовка и уборка'},
-    {name:'Острый нож и разделочная доска', qty:'1', why:'Резать цитрусовые и маракуйю', for:ALL},
-    {name:'Кастрюлька', qty:'1', why:'Сварить сахарный и ванильный сиропы', for:'Whisky Sour, Pornstar Martini'},
-    {name:'Бутылки или банки с крышкой', qty:'2', why:'Сахарный и ванильный сиропы', for:'Whisky Sour, Pornstar Martini, Daiquiri, Mojito'},
-    {name:'Плотный пакет и скалка', qty:'1', why:'Расколоть лёд для мохито (по желанию)', for:'Mojito'},
-    {name:'Чайная ложка', qty:'1', why:'Выскоблить мякоть маракуйи, если берёшь свежие плоды', for:'Pornstar Martini'},
-    {name:'Миска', qty:'1–2', why:'Отделять белки', for:'Whisky Sour, Pornstar Martini'},
-    {name:'Кувшин с водой', qty:'1', why:'Ополаскивать шейкер и джиггер между коктейлями', for:ALL},
-    {name:'Барные полотенца / салфетки', qty:'2–3', why:'Вытирать руки, инвентарь, стойку', for:ALL},
+    {icon:'🔪', name:'Острый нож и разделочная доска', qty:'1', why:'Резать цитрусовые и маракуйю', for:ALL},
+    {icon:'🍲', name:'Кастрюлька', qty:'1', why:'Сварить сахарный и ванильный сиропы', for:'Whisky Sour, Pornstar Martini'},
+    {icon:'🫙', name:'Бутылки или банки с крышкой', qty:'2', why:'Сахарный и ванильный сиропы', for:'Whisky Sour, Pornstar Martini, Daiquiri, Mojito'},
+    {icon:'🔨', name:'Плотный пакет и скалка', qty:'1', why:'Расколоть лёд для мохито (по желанию)', for:'Mojito'},
+    {icon:'🥄', name:'Чайная ложка', qty:'1', why:'Выскоблить мякоть маракуйи, если берёшь свежие плоды', for:'Pornstar Martini'},
+    {icon:'🥣', name:'Миска', qty:'1–2', why:'Отделять белки', for:'Whisky Sour, Pornstar Martini'},
+    {icon:'🫗', name:'Кувшин с водой', qty:'1', why:'Ополаскивать шейкер и джиггер между коктейлями', for:ALL},
+    {icon:'🧻', name:'Барные полотенца / салфетки', qty:'2–3', why:'Вытирать руки, инвентарь, стойку', for:ALL},
   ];
 }
 
@@ -777,30 +838,73 @@ const CREDITS = [{"title": "File:Shaker - 2.jpg", "page": "https://commons.wikim
 /* ============================================================
    Рендер
    ============================================================ */
+const PAGES = [
+  {id:'shopping', label:'🛒 Покупки'},
+  {id:'equipment', label:'🧰 Инструменты'},
+  ...RECIPES.map((r,i) => ({id:r.id, label:`${i+1}. ${r.name}`})),
+];
+
 function renderCocktails(){
-  document.getElementById('nav').innerHTML =
-    RECIPES.map(r=>`<a href="#${r.id}">${r.name}</a>`).join('') + '<a href="#shopping">🛒 Покупки</a><a href="#equipment">🧰 Инструменты</a>';
+  document.getElementById('nav').innerHTML = PAGES.map(p =>
+    `<a href="#${p.id}" data-page="${p.id}">${p.label}</a>`).join('');
 
   document.getElementById('cocktails').innerHTML = RECIPES.map((r,ri)=>`
-    <section class="panel" id="${r.id}">
+    <section class="panel page" id="sec-${r.id}" data-page="${r.id}">
       <div class="cocktail-head">
         <div><h2>${ri+1}. ${r.name}</h2><div class="sub" style="margin:0">${r.ru}</div></div>
         <div class="tags"><span class="tag">🥃 ${r.glass}</span><span class="tag">⚙️ ${r.method}</span></div>
       </div>
-      <table class="ingr">
-        <thead><tr><th>Ингредиент</th><th>На 1 порцию</th><th>На <span class="nval"></span> порц.</th></tr></thead>
-        <tbody>${r.ingr.map(i=>`<tr><td>${i.name}</td><td>${i.qty} ${i.unit}</td>
-          <td class="num" data-qty="${i.qty}" data-unit="${i.unit}"></td></tr>`).join('')}</tbody>
-      </table>
-      <div class="steps">
-        ${r.steps.map((s,si)=>`
-          <div class="step">${s.svg()}
-            <div class="body"><span class="n">${si+1}</span><span class="t">${s.t}</span><p>${s.p}</p></div>
-          </div>`).join('')}
-      </div>
+      <details class="fold" data-fold="ingr" open>
+        <summary>Ингредиенты</summary>
+        <table class="ingr">
+          <thead><tr><th>Ингредиент</th><th>На 1 порцию</th><th>На <span class="nval"></span> порц.</th></tr></thead>
+          <tbody>${r.ingr.map(i=>`<tr><td>${i.name}</td><td>${i.qty} ${i.unit}</td>
+            <td class="num" data-qty="${i.qty}" data-unit="${i.unit}"></td></tr>`).join('')}</tbody>
+        </table>
+      </details>
+      <details class="fold" data-fold="steps" open>
+        <summary>Как готовить · ${r.steps.length} шагов</summary>
+        <div class="steps">
+          ${r.steps.map((s,si)=>`
+            <div class="step">${s.svg()}
+              <div class="body"><span class="n">${si+1}</span><span class="t">${s.t}</span><p>${s.p}</p></div>
+            </div>`).join('')}
+        </div>
+      </details>
       ${r.note?`<div class="note">${r.note}</div>`:''}
     </section>`).join('');
 }
+
+/* таблица, разбитая на группы: каждая группа — свой <tbody>, сворачивается по клику на заголовок */
+const collapsed = new Set(JSON.parse(localStorage.getItem('bar-collapsed') || '[]'));
+function renderGroups(tableId, rows, rowHtml){
+  const table = document.getElementById(tableId);
+  table.querySelectorAll('tbody').forEach(b => b.remove());
+  let html = '', open = false;
+  rows.forEach(r => {
+    if(r.group){
+      if(open) html += '</tbody>';
+      const key = tableId + ':' + r.group;
+      html += `<tbody class="grp${collapsed.has(key)?' collapsed':''}" data-key="${key}">
+                 <tr class="group"><td colspan="4"><button type="button" class="grp-btn" aria-expanded="${!collapsed.has(key)}">
+                   <span class="chev">▾</span>${r.group}<span class="cnt"></span></button></td></tr>`;
+      open = true;
+    } else html += rowHtml(r);
+  });
+  if(open) html += '</tbody>';
+  table.insertAdjacentHTML('beforeend', html);
+  table.querySelectorAll('tbody.grp').forEach(b =>
+    b.querySelector('.cnt').textContent = ` · ${b.rows.length - 1}`);
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.grp-btn');
+  if(!btn) return;
+  const body = btn.closest('tbody');
+  const isCollapsed = body.classList.toggle('collapsed');
+  btn.setAttribute('aria-expanded', !isCollapsed);
+  isCollapsed ? collapsed.add(body.dataset.key) : collapsed.delete(body.dataset.key);
+  localStorage.setItem('bar-collapsed', JSON.stringify([...collapsed]));
+});
 
 function update(){
   const inp = document.getElementById('n');
@@ -816,17 +920,78 @@ function update(){
     const q = +td.dataset.qty * n, u = td.dataset.unit;
     td.textContent = u === 'мл' ? fmtMl(q) : `${q} ${u}`;
   });
-  document.getElementById('equip').innerHTML = equipment(n).map(r => r.group
-    ? `<tr class="group"><td colspan="4">${r.group}</td></tr>`
-    : `<tr><td><div class="eq">${r.img?`<img src="images/${r.img}.jpg" alt="${r.name}" loading="lazy">`:'<div class="ph">·</div>'}<span>${r.name}</span></div></td><td class="num">${r.qty}</td><td>${r.why}</td><td class="for">${r.for}</td></tr>`
-  ).join('');
-  document.getElementById('totals').innerHTML = totals(n).map(r => r.group
-    ? `<tr class="group"><td colspan="4">${r.group}</td></tr>`
-    : `<tr><td>${r.name}</td><td class="num">${r.need}</td><td class="buy">${r.buy}</td><td class="for">${r.for}</td></tr>`
-  ).join('');
+  renderGroups('equip', equipment(n), r => `<tr><td><div class="eq">${r.img?`<img src="images/${r.img}.jpg" alt="${r.name}" loading="lazy">`:r.icon?`<div class="ico" aria-hidden="true">${r.icon}</div>`:''}<span>${r.name}</span></div></td><td class="num" data-label="Сколько">${r.qty}</td><td data-label="Зачем">${r.why}</td><td class="for" data-label="Где">${r.for}</td></tr>`);
+  renderGroups('totals', totals(n), r => `<tr><td>${r.name}</td><td class="num" data-label="Нужно">${r.need}</td><td class="buy" data-label="Купить">${r.buy}</td><td class="for" data-label="Для чего">${r.for}</td></tr>`);
 }
 
 renderCocktails();
+
+/* ============================================================
+   Вкладки: показываем один раздел, листаем влево-вправо
+   ============================================================ */
+const pageIds = PAGES.map(p => p.id);
+document.querySelectorAll('.page').forEach(sec => {
+  const i = pageIds.indexOf(sec.dataset.page);
+  const prev = PAGES[i-1], next = PAGES[i+1];
+  sec.insertAdjacentHTML('beforeend', `<div class="pager">
+    ${prev ? `<a class="prev" href="#${prev.id}"><small>← назад</small>${prev.label}</a>` : '<span></span>'}
+    ${next ? `<a class="next" href="#${next.id}"><small>дальше →</small>${next.label}</a>` : '<span></span>'}
+  </div>`);
+});
+
+let current = null;
+function showPage(id, scroll = true){
+  if(!pageIds.includes(id)) id = pageIds[0];
+  if(id === current) return;
+  current = id;
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('active', s.dataset.page === id));
+  document.querySelectorAll('#nav a').forEach(a => {
+    const on = a.dataset.page === id;
+    a.classList.toggle('active', on);
+    if(on){
+      a.setAttribute('aria-current', 'page');
+      centerTab(a, scroll ? 'smooth' : 'auto');
+    } else a.removeAttribute('aria-current');
+  });
+  localStorage.setItem('bar-page', id);
+  if(scroll){
+    // якорь стоит прямо над меню: меню «прилипает», а якорь остаётся на месте
+    const top = document.getElementById('nav-anchor').getBoundingClientRect().top + window.scrollY;
+    if(window.scrollY > top) window.scrollTo({top});
+  }
+}
+// прокрутить меню (на телефоне оно листается вбок) так, чтобы активная вкладка была по центру
+function centerTab(a, behavior='auto'){
+  const nav = a.parentElement, ar = a.getBoundingClientRect(), nr = nav.getBoundingClientRect();
+  nav.scrollTo({left: nav.scrollLeft + ar.left - nr.left - (nr.width - ar.width)/2, behavior});
+}
+window.addEventListener('load', () => { const a = document.querySelector('#nav a.active'); if(a) centerTab(a); });
+
+function go(step){
+  const i = pageIds.indexOf(current) + step;
+  if(i >= 0 && i < pageIds.length) location.hash = pageIds[i];
+}
+window.addEventListener('hashchange', () => showPage(location.hash.slice(1)));
+document.addEventListener('keydown', e => {
+  if(e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if(e.key === 'ArrowLeft') go(-1);
+  if(e.key === 'ArrowRight') go(1);
+});
+// свайп на телефоне
+let tx = null, ty = 0;
+const main = document.querySelector('.wrap');
+main.addEventListener('touchstart', e => {
+  if(e.touches.length !== 1 || e.target.closest('#nav')) { tx = null; return; }
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, {passive:true});
+main.addEventListener('touchend', e => {
+  if(tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  tx = null;
+  if(Math.abs(dx) > 70 && Math.abs(dx) > 2*Math.abs(dy)) go(dx < 0 ? 1 : -1);
+}, {passive:true});
+
+showPage(location.hash.slice(1) || localStorage.getItem('bar-page') || 'shopping', false);
 const LIC = {'CC BY-SA 2.0':'https://creativecommons.org/licenses/by-sa/2.0/','CC BY-SA 2.5':'https://creativecommons.org/licenses/by-sa/2.5/',
   'CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 4.0':'https://creativecommons.org/licenses/by-sa/4.0/','CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/'};
 document.getElementById('credits').innerHTML = CREDITS.map(c =>
